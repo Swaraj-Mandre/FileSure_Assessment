@@ -1,5 +1,5 @@
 // Turns a Claude Code chat file (.jsonl) into Markdown. It copies, it does not rewrite:
-// every message from Swaraj and every reply from Claude appears word for word, in order.
+// every message from Swaraj and every saved reply from Claude appears word for word, in order.
 // Usage: node scripts/export-chat.mjs <chat.jsonl> <output.md>
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -35,7 +35,7 @@ for (const row of rows) {
 
 const top = `# Claude Code chat: company search
 
-Exported by \`scripts/export-chat.mjs\`, not rewritten. Every message from Swaraj and every reply from Claude is here word for word, in order, in India time.
+Exported by \`scripts/export-chat.mjs\`, not rewritten. Every message from Swaraj is here word for word. Claude's replies are copied word for word from the saved chat file, in order, in India time. A short status reply sent while Claude was busy may be missing, because the app does not save those to that file.
 
 Left out: what the tools printed, the commands and code sent to them (shown as one line starting with \`>\`; the code is in this repository), and Claude's private reasoning. Screenshots appear as *[screenshot]*. Early in the chat Claude opened Swaraj's resume and application notes, which hold personal details, and that is why tool output is not published.`
 
