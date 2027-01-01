@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import data from '../src/data/companies.json'
+import { formatDate, formatRupees } from '../src/format'
 import { buildIndex, search } from '../src/search/search'
 import { toWords } from '../src/search/text'
 import type { Company, Filters } from '../src/search/types'
@@ -150,4 +151,11 @@ describe('odd input', () => {
     expect(find('Vasundhra Chemicals').corrections).toEqual([])
   })
   test('firstName works for a single letter', () => expect(firstName('v')).toMatch(/^Vasundhra/))
+})
+
+test('dates and amounts read the same way everywhere', () => {
+  expect(formatDate('2005-09-16')).toBe('16 Sep 2005')
+  expect(formatDate('2014-05-09')).toBe('9 May 2014')
+  expect(formatRupees(14200000)).toBe('₹1.42 crore')
+  expect(formatRupees(600000)).toBe('₹6 lakh')
 })
