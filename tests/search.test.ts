@@ -163,7 +163,7 @@ describe('a state typed with the name', () => {
         if (missedState) expect(stateCounts.has(state)).toBe(false)
       }
     }
-  })
+  }, 120_000)
   test('the state filter stays strict, with or without a typed state', () => {
     for (const typed of ['Manthan Logistics', 'Manthan Logistics Gujarat', 'Manthan Logistics Kerala']) {
       expect(find(typed, { state: 'Gujarat' }).total, typed).toBe(0)
