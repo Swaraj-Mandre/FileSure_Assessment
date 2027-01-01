@@ -47,6 +47,8 @@ export interface SearchResult {
   matched: Set<string>
   /** A state or year found inside the typed text, such as "Manthan Logistics Kerala". */
   hint: string | null
+  /** A state typed with the name that has no match, so every match here is from another state. */
+  missedState: string | null
   /** Number searches only: nothing was exact, so these are the closest numbers. */
   nearNumber: boolean
   /** Matches the filters are hiding. */

@@ -48,7 +48,7 @@ There is no server. 600 companies fit in the browser, so there is nothing to slo
 
 ## Does it work?
 
-`npm test` runs 85 tests. They search for every exact name, every old name and every company number, and for each number with a wrong character.
+`npm test` runs 90 tests. They search for every exact name, every old name and every company number, and for each number with a wrong character.
 
 `npm run compare` runs the same searches through Fuse.js, a popular ready-made search library:
 

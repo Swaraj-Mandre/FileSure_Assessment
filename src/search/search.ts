@@ -45,11 +45,12 @@ interface Found {
   matches: Match[]
   terms: Term[]
   hint: string | null
+  missedState: string | null
   nearNumber: boolean
   suggestions: Suggestion[]
 }
 const found = (kind: Found['kind'], matches: Match[], rest: Partial<Found> = {}): Found =>
-  ({ kind, matches, terms: [], hint: null, nearNumber: false, suggestions: [], ...rest })
+  ({ kind, matches, terms: [], hint: null, missedState: null, nearNumber: false, suggestions: [], ...rest })
 
 const asMatch = (company: Company): Match => ({ company, text: company.name, old: false, score: 1 })
 
@@ -61,7 +62,7 @@ function byNumber(index: Index, number: string): Found {
 }
 
 function byName(index: Index, text: string): Found {
-  const { words, hint, fits } = takeHint(index, toWords(text))
+  const { words, hint, isState, fits } = takeHint(index, toWords(text))
   const terms = readTerms(words, index.weights.keys())
   const all = words.length ? matchNames(index, terms) : hint ? index.companies.map(asMatch) : []
 
@@ -70,6 +71,7 @@ function byName(index: Index, text: string): Found {
   return found('name', matches, {
     terms,
     hint: narrowed.length ? hint : null,
+    missedState: isState && all.length && !narrowed.length ? hint : null,
     suggestions: matches.length ? [] : suggest(index, terms),
   })
 }
@@ -80,12 +82,12 @@ function takeHint(index: Index, words: string[]) {
   for (const state of new Set(index.companies.map((company) => company.state))) {
     const part = ` ${state.toLowerCase()} `
     if (text.includes(part)) {
-      return { words: toWords(text.replace(part, ' ')), hint: state, fits: (c: Company) => c.state === state }
+      return { words: toWords(text.replace(part, ' ')), hint: state, isState: true, fits: (c: Company) => c.state === state }
     }
   }
   const year = words.find((word) => /^(19|20)\d\d$/.test(word)) ?? null
   const rest = words.filter((word) => word !== year)
-  return { words: rest, hint: year, fits: (c: Company) => c.incorporated.startsWith(year ?? '') }
+  return { words: rest, hint: year, isState: false, fits: (c: Company) => c.incorporated.startsWith(year ?? '') }
 }
 
 /** Keeps each company whose current or old name has every typed word, and scores how well it fits. */

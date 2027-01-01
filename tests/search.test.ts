@@ -1,4 +1,7 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
+import { Results } from '../src/components/Results'
 import data from '../src/data/companies.json'
 import { formatDate, formatRupees } from '../src/format'
 import { buildIndex, search } from '../src/search/search'
@@ -119,6 +122,54 @@ describe('telling companies apart', () => {
   test('a state or year typed with the name narrows the list', () => {
     expect(find('Everline Agro 1987 ').now[0].companies.every((c) => c.incorporated.startsWith('1987'))).toBe(true)
     expect(find('Manthan Logistics Kerala').now.flatMap((g) => g.companies).every((c) => c.state === 'Kerala')).toBe(true)
+  })
+})
+
+describe('a state typed with the name', () => {
+  const page = (typed: string) => renderToStaticMarkup(
+    createElement(Results, { result: find(typed), filters: none, onState: () => {}, onClearFilters: () => {} }))
+
+  test('no match there: says so, and keeps the matches from other states', () => {
+    const result = find('Manthan Logistics Gujarat')
+    expect(result.missedState).toBe('Gujarat')
+    expect(ids(result.now)).toEqual(ids(find('Manthan Logistics').now))
+    expect(result.total).toBe(7)
+    expect(result.stateCounts.has('Gujarat')).toBe(false)
+  })
+  test('no match there: the page never shows the others as if they were in that state', () => {
+    const html = page('Manthan Logistics Gujarat')
+    expect(html).toContain('No matches in Gujarat')
+    expect(html).toContain('Matches in other states')
+    expect(html).not.toContain('7 matches')
+    expect(html).not.toContain('Know the state?')
+  })
+  test('a match there: shows exactly those companies, as before', () => {
+    const result = find('Manthan Logistics Kerala')
+    const expected = companies.filter((c) => c.name.startsWith('Manthan Logistics') && c.state === 'Kerala')
+    expect(expected.length).toBe(1)
+    expect(ids(result.now)).toEqual(expected.map((c) => c.id))
+    expect(result.hint).toBe('Kerala')
+    expect(result.missedState).toBe(null)
+    expect(page('Manthan Logistics Kerala')).toContain('1 match<')
+    expect(page('Manthan Logistics Kerala')).not.toContain('other states')
+  })
+  test('every name with every state: only companies from there, or a clear "none there"', () => {
+    const states = [...new Set(companies.map((c) => c.state))]
+    for (const name of new Set(companies.map((c) => c.name))) {
+      for (const state of states) {
+        const { stateCounts, missedState } = find(`${name} ${state}`)
+        const onlyThere = stateCounts.size === 1 && stateCounts.has(state)
+        expect(missedState, `${name} ${state}`).toBe(onlyThere ? null : state)
+        if (missedState) expect(stateCounts.has(state)).toBe(false)
+      }
+    }
+  })
+  test('the state filter stays strict, with or without a typed state', () => {
+    for (const typed of ['Manthan Logistics', 'Manthan Logistics Gujarat', 'Manthan Logistics Kerala']) {
+      expect(find(typed, { state: 'Gujarat' }).total, typed).toBe(0)
+    }
+    expect(find('Manthan Logistics', { state: 'Gujarat' }).missedState).toBe(null)
+    expect(find('Manthan Logistics', { state: 'Kerala' }).total).toBe(1)
   })
 })
 

@@ -14,9 +14,9 @@ interface Props {
 }
 
 export function Results({ result, filters, onState, onClearFilters }: Props) {
-  const { kind, now, before, total, hidden } = result
+  const { kind, now, before, total, hidden, missedState } = result
   const states = [...result.stateCounts].sort((a, b) => b[1] - a[1])
-  const canNarrow = kind === 'name' && !filters.state && !result.hint && total > 1 && states.length > 1
+  const canNarrow = kind === 'name' && !filters.state && !result.hint && !missedState && total > 1 && states.length > 1
 
   const nowSection = now.length > 0 && (
     <Section key="now" id="now" title={before.length ? 'Use this name now' : null} groups={now} matched={result.matched} />
@@ -30,6 +30,7 @@ export function Results({ result, filters, onState, onClearFilters }: Props) {
       <div className="summary" role="status">
         <p className="count">
           {kind === 'all' ? <>{plural(total, 'company')}, A to Z</>
+            : missedState ? <>No matches in {missedState}</>
             : before.length && now.length ? <>{plural(size(now), 'company')} with this name now, <a href="#before">{size(before)} used to have it</a></>
             : before.length ? <>{plural(total, 'company')} used to have this name</>
             : result.nearNumber ? <>Closest company number</>
@@ -48,6 +49,7 @@ export function Results({ result, filters, onState, onClearFilters }: Props) {
           ))}
         </p>
       )}
+      {missedState && <h2>Matches in other states ({total})</h2>}
       {result.beforeFirst ? [beforeSection, nowSection] : [nowSection, beforeSection]}
     </>
   )
