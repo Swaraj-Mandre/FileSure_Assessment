@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { formatDate, formatRupees } from '../format'
 import { toWords } from '../search/text'
 import type { Company, Group, Status } from '../search/types'
@@ -58,18 +58,23 @@ function Row({ company, title, old }: { company: Company; title: string; old: bo
 }
 
 function CopyNumber({ id }: { id: string }) {
-  const [copied, setCopied] = useState(false)
+  const [label, setLabel] = useState('Copy')
+  const number = useRef<HTMLElement>(null)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(id)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch { /* copying is blocked: the number is still there to select */ }
+      setLabel('Copied')
+    } catch {
+      // Some browsers block copying. Select the number, so one more key press or tap copies it.
+      getSelection()?.selectAllChildren(number.current!)
+      setLabel('Selected')
+    }
+    setTimeout(() => setLabel('Copy'), 2000)
   }
   return (
     <span className="number">
-      <code>{id}</code>
-      <button type="button" onClick={copy} aria-label={`Copy company number ${id}`}>{copied ? 'Copied' : 'Copy'}</button>
+      <code ref={number}>{id}</code>
+      <button type="button" onClick={copy} aria-label={`Copy company number ${id}`}>{label}</button>
     </span>
   )
 }
